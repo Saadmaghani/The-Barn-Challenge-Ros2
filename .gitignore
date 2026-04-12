@@ -9,5 +9,8 @@ jackal_helper/config/platform
 jackal_helper/config/platform-extras
 jackal_helper/config/sensors
 
+# Hidden worlds!
+jackal_helper/worlds/BARN_hidden/*
+
 # Singularity file
 *.sif

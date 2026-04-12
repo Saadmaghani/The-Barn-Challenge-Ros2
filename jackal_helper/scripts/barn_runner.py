@@ -6,12 +6,13 @@ from os.path import dirname
 import threading
 import numpy as np
 
+import re
 import rclpy
 from rclpy.node import Node
 from rclpy.parameter import Parameter
 from ament_index_python.packages import get_package_share_directory
 
-from jackal_helper.utils import get_pkg_src_path
+from jackal_helper.utils import get_pkg_src_path, parse_world_idx
 from gazebo_simulation import GazeboSimulationController
 
 # this file will be used to run the experiments and control the simulation via gazebo_simulation
@@ -119,10 +120,13 @@ class BARNRunner(Node):
         out_file = self.get_parameter('out_file').value
 
         # calculate metric
-        if world_idx >= 300:
+        if world_idx >= 600:
             path_length = self.goal_coor[0] - self.init_coor[0]
         else:
-            path_file_name = os.path.join(get_package_share_directory("jackal_helper"), "worlds/BARN/path_files", f"path_{world_idx}.npy")
+            world_name, _ = parse_world_idx(world_idx)
+            world_type, world_idx_adjusted = world_name.split("/")
+            world_idx_adjusted = re.findall(r'\d+', world_idx_adjusted)[0]
+            path_file_name = os.path.join(get_package_share_directory("jackal_helper"), f"worlds/{world_type}/path_files", f"path_{world_idx_adjusted}.npy")
             path_array = np.load(path_file_name)
             path_array = [path_coord_to_gazebo_coord(*p) for p in path_array]
             path_array = np.insert(path_array, 0, (self.init_coor[0], self.init_coor[1]), axis=0)
